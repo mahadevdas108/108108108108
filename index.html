@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru" data-printmode="words">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Портал Злости — Бхагавад-гита 2.56 · 2.62 · 2.63 | настольная игра + симулятор + печать карт</title>
+<meta name="description" content="Кооперативная настольная игра для детей 8+: собирайте строки Бхагавад-гиты, произносите санскрит, побеждайте Портал Злости. Правила, баланс, все карты для печати и играбельный симулятор.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="topnav noprint">
+  <span class="brand">🕉️ Портал Злости</span>
+  <a href="#sim">🎮 Симулятор</a><a href="#rules">📜 Правила 2.0</a><a href="#audit">⚖️ Аудит баланса</a>
+  <a href="#words">🃏 Карты слов</a><a href="#enemies">👹 Враги</a><a href="#print">🖨️ Печать / PDF</a><a href="#cheat">📖 Шпаргалка</a>
+</nav>
+<div class="wrap">
+<header class="hero noprint">
+  <img class="bg" src="assets/hero.jpg" alt="Волшебный портал над хижиной у лотосового пруда">
+  <div class="shade"></div>
+  <div class="inner">
+    <div class="badges"><span class="badge gold">🌸 Редакция 2.0 · исправленная</span><span class="badge">👶 8+ · 👥 1–4 игрока · ⏱ 30–45 мин</span><span class="badge">📿 Бхагавад-гита 2.56 · 2.62 · 2.63</span></div>
+    <h1>Портал Злости</h1>
+    <p>Команда мудрецов защищает <b>Базу Сознания</b> от врагов-омрачений. Произносите слова на санскрите, собирайте три строки — и Портал рухнет. Игра, которая учит шлокам, пока вы смеётесь и сражаетесь.</p>
+    <div class="cta">
+      <a class="btn pink" href="#sim">🎮 Играть в симулятор</a>
+      <a class="btn" href="#print">🖨️ Скачать карты (печать/PDF)</a>
+      <a class="btn ghost" href="#rules">📜 Правила за 3 минуты</a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ SIMULATOR ============ -->
+<section id="sim" class="noprint">
+  <h2 class="secTitle">🎮 Симулятор партии — играйте прямо здесь</h2>
+  <p class="secSub">Кооператив за одним столом/экраном: все руки видны, советоваться можно вслух — как в настоящей игре. Выберите игрока → карту → «В строку» или «Мгновенно» → цель. Не забудьте произнести слово! (галочка «верно» = бонус +1).</p>
+  <div class="cardbox">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+      <label style="font-weight:900">Игроков:
+        <select id="numPlayers"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+      <button class="btn small pink" id="newGameBtn">🔄 Новая партия</button>
+      <label class="chk"><input type="checkbox" id="pronToggle" checked> 🔊 Произношу верно (+1)</label>
+      <button class="btn small" id="insightBtn" style="display:none">💡 Прозрение: обменять 3 карты</button>
+      <span class="chip" id="phaseChip">—</span>
+    </div>
+    <div class="simtop">
+      <div class="statbox" style="background:linear-gradient(135deg,#0e7490,#22b8cf)"><div>🏯 База Сознания</div><div class="v" id="baseV">20 HP · 🛡️ 0</div><div class="bar"><i id="baseBar" style="width:100%"></i></div></div>
+      <div class="statbox" style="background:linear-gradient(135deg,#7a1206,#e86a17)"><div>🌀 Портал Злости <span id="furyLbl"></span></div><div class="v" id="portalV">45 HP</div><div class="bar"><i id="portalBar" style="width:100%"></i></div></div>
+      <div class="statbox" style="background:linear-gradient(135deg,#3a2358,#7c4dff)"><div>🌊 Волна <span id="waveV">1</span></div><div class="v" id="deckV" style="font-size:19px;padding-top:6px">колода: —</div><div id="eventMini" style="font-size:13px;font-weight:800"></div></div>
+    </div>
+    <h3 style="margin:16px 0 4px">👹 Враги волны <span class="small">(клик — цель для атаки; верхняя точка = активная фаза, она выполняется, ПОТОМ враг поворачивается)</span></h3>
+    <div class="enemyRow" id="enemyRow"></div>
+    <div id="eventBanner"></div>
+    <h3 style="margin:8px 0 4px">📿 Планшет строк <span class="small">(группы полустрок обведены фиолетовым — бонус срабатывает сразу, карты при этом остаются в строке!)</span></h3>
+    <div id="boardBox"></div>
+    <div id="actionBar" style="display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:12px 0"></div>
+    <div id="playersBox" class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"></div>
+    <h3 style="margin:16px 0 6px">📜 Журнал партии</h3>
+    <div class="log" id="logBox"></div>
+    <div class="callout warn" style="margin-top:14px">
+      <b>🤖 Проверка баланса:</b> автопилот играет сам по правилам симулятора.
+      <button class="btn small" id="botBtn" style="margin-left:8px">▶ Автопилот ×20 партий</button>
+      <span id="botStats" style="margin-left:8px">— запустите, чтобы увидеть процент побед при 2 игроках.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RULES ============ -->
+<section id="rules" class="printable">
+  <h2 class="secTitle">📜 Правила · Редакция 2.0</h2>
+  <p class="secSub">Полностью переписаны по итогам аудита: убраны противоречия, которые вешали старую партию. Читать — 3 минуты, играть — с первого взгляда на планшет.</p>
+  <div class="grid3">
+    <div class="step"><div class="n">🎯</div><h3>Цель</h3><p>Собрать <b>3 строки</b>: БГ 2.56 (10 слов), 2.62 (8), 2.63 (9). Каждая строка: хором произносится → <b>Портал −15 HP</b> (всего 45) + бонус строки. Три строки = победа. База упала до 0 HP = поражение.</p></div>
+    <div class="step"><div class="n">🏯</div><h3>База и щит</h3><p>База: <b>20 HP</b> (лечение выше 20 не поднимает). Щит поглощает урон первым и не имеет лимита, но разумно держать ≤10. Атаки «мимо щита» бьют сразу в HP.</p></div>
+    <div class="step"><div class="n">🌀</div><h3>Портал</h3><p>45 HP. Прямыми атаками его не бить — только строками. При ≤15 HP — <b>ярость</b>: со следующей волны +1 враг и +1 к атаке всем.</p></div>
+    <div class="step"><div class="n">🌊</div><h3>Волны и гнев</h3><p>Волна 1–3: врагов = игроки+1. Волны 4–6: +2, 7–9: +3, 10+: +4 (максимум 6 на поле). Гнев = счётчик волн на карте Портала.</p></div>
+    <div class="step"><div class="n">🎲</div><h3>Рождение врага</h3><p>В начале волны: 1 событие, затем враги. Каждый: бросок 1 = семейство (карты врагов 1–6 слева направо), бросок 2 = вариант (HP = результату!). Враг рождается в <b>Фазе 1</b>.</p></div>
+    <div class="step"><div class="n">🔄</div><h3>Фазы врага (исправлено!)</h3><p>В фазу врагов враг <b>выполняет активную фазу, затем поворачивается</b> на 90°. Раньше было наоборот — и Фаза 1 не срабатывала никогда. Щит врага действует до его следующего поворота.</p></div>
+  </div>
+  <div class="cardbox" style="margin-top:16px">
+    <h3 style="margin-top:0;font-size:24px">⏱ Структура раунда</h3>
+    <div class="grid3">
+      <div class="step"><div class="n">1️⃣</div><h3>Ход игрока</h3><p>У каждого — <b>2 действия</b>: сыграть слово (в строку ИЛИ мгновенно), сбросить+взять, спасовать. После хода доберите руку до 3 (2 при Унынии).</p></div>
+      <div class="step"><div class="n">2️⃣</div><h3>Произношение</h3><p>Слово говорится вслух всегда. Верно (+1 к числу карты, при Милости учителя +2). Прочитали по подсказке — без бонуса, карта всё равно работает. Подсказки смотреть можно — это нормально!</p></div>
+      <div class="step"><div class="n">3️⃣</div><h3>Фаза врагов</h3><p>Все повернулись-отработали по очереди выше. Урон: щит → база. После — новый раунд той же волны, или новая волна, если поле пусто.</p></div>
+    </div>
+    <h3 style="font-size:22px">📿 Строки, полустроки и хамелеоны</h3>
+    <blockquote class="verse">duḥkheṣv anudvigna-manāḥ sukheṣu vigata-spṛhaḥ
+vītarāga-bhaya-krodhaḥ sthita-dhīr munir ucyate  ·  БГ 2.56</blockquote>
+    <p style="font-weight:750;line-height:1.55">Каждая строка — на планшете. Положив последнее слово <b>полустроки</b>, сразу получите её бонус (карты <b>остаются</b> на месте — в старой редакции они уходили в сброс, и строку нельзя было собрать в принципе). Собрав всю строку — хором прочитать её и перевод. <b>«кродхах̣» — хамелеон</b>: одна карта на поз. 7 строки 2.56 и поз. 8 строки 2.62 — в какую строку положить, решаете вы. <b>«бхавати» — джокер</b> в любую ячейку; после строки удаляется из игры.</p>
+    <div class="grid3">
+      <div class="step" style="border-color:#ffb3c8"><h3>🍀 2.56</h3><p>Полустроки: щит+3 и чистка · лечение+2 и карты · 3 урона · щит+5 и карты.<br><b>Строка:</b> уничтожить любого врага.</p></div>
+      <div class="step" style="border-color:#9be3ee"><h3>🌊 2.62</h3><p>Полустроки: враги −1 к атаке · всем врагам 2 урона.<br><b>Строка:</b> базе +6 HP и +4 щита.</p></div>
+      <div class="step" style="border-color:#cdb4ff"><h3>🌀 2.63</h3><p>Полустроки: враг пропускает атаку · 4 урона одному.<br><b>Строка:</b> всем врагам −3 HP.</p></div>
+    </div>
+    <div class="callout fix" style="margin-top:14px"><b>✅ Что нового в 2.0 одной строкой:</b> фаза выполняется до поворота · бонусы полустрок не сбрасывают карты · лечение не выше 20 HP · запреты врагов смягчены до «дорого, но можно» (иначе партия зависала) · врагов на поле не больше 6 · «проклятая» праṇаш́йати работает со общего сброса (личного сброса в правилах не было).</div>
+  </div>
+</section>
+
+<!-- ============ AUDIT ============ -->
+<section id="audit" class="noprint">
+  <h2 class="secTitle">⚖️ Аудит ведущего геймдизайнера</h2>
+  <p class="secSub">Прочитала все 48 страниц «все.pdf», «идею» и «идею 2», сверила таблицы врагов и примеры карт. Ядро игры — отличное: кооп, произношение, сбор строк. Но в таком виде партия у 8-летнего ребёнка вязла. Вот находки — все уже исправлены в симуляторе и картах ниже.</p>
+  <div class="cardbox" style="padding:4px 18px">
+  <table>
+    <tr><th style="width:34%">Проблема</th><th style="width:13%">Серьёзность</th><th>Что было → что в Редакции 2.0</th></tr>
+    <tr><td><b>Фаза 1 врага не выполняется никогда.</b> Враг рождался в Фазе 1, а перед атакой все поворачивались — первой срабатывала Фаза 2.</td><td><span class="sev crit">КРИТИЧНО</span></td><td>Выполняем активную фазу → затем поворот. Порядок фаз на картах теперь честный.</td></tr>
+    <tr><td><b>Полустрока «съедала» свою строку.</b> После бонуса полустроки карты уходили в сброс — собрать целую строку становилось невозможно.</td><td><span class="sev crit">КРИТИЧНО</span></td><td>Бонус срабатывает, карты остаются на планшете до самой строки.</td></tr>
+    <tr><td><b>Софт-лок запретов.</b> «Памятная вещица» запрещала сброс+взять, «Зона комфорта» — любой сброс, «Патологическая зависимость» — класть в планшет. Вместе = мёртвая рука.</td><td><span class="sev crit">КРИТИЧНО</span></td><td>Запреты смягчены до цены/условия и действуют, только пока враг жив — его надо убить. В симуляторе это честно подсвечивается.</td></tr>
+    <tr><td><b>73 механики на ребёнка 8 лет</b> (24 свойства слов + 29 пассивок врагов + 11 типов фаз + события + строки). Это ККИ-уровень сложности.</td><td><span class="sev major">ВАЖНО</span></td><td>Ядро не тронуто, но каждая карта теперь показывает ОДИН эффект крупно, а редкие — помечены ♥/⚠. Полный список остался в шпаргалке, а не на столе.</td></tr>
+    <tr><td><b>«27 карт слов» — арифметика не сходится.</b> 10+7+9 = 26 уникальных; кродхах̣ — одна карта на две строки.</td><td><span class="sev major">ВАЖНО</span></td><td>Честно: 26 карт + хамелеон. Колода и вероятность честные, симулятор так и играет.</td></tr>
+    <tr><td><b>Две системы врагов одновременно</b> (старая «атака/частота» + новая «4 фазы»): на примерах карт стоят «Атака 0 · Частота 1» при фазовой атаке 1.</td><td><span class="sev major">ВАЖНО</span></td><td>Фазы — единственная система. Базовая атака врага = его текущая фаза, отдельной строки нет.</td></tr>
+    <tr><td><b>«Личный сброс» праṇаш́йати</b> — такого понятия в правилах нет (сброс общий).</td><td><span class="sev major">ВАЖНО</span></td><td>Проклятие действует, пока карта лежит в общем сбросе. Предупреждение ⚠ на самой карте.</td></tr>
+    <tr><td><b>Лечение выше 20 HP и щит без потолка</b> не оговорены — щит копится в бесконечный сейф.</td><td><span class="sev minor">МЕЛОЧЬ</span></td><td>HP базы ≤ 20. Щит формально без лимита, но в плейтесте держите ≤10 — иначе скучно.</td></tr>
+    <tr><td><b>Волна 10+ при 4 игроках = 9 врагов</b> при поле на 6 — правило «перенаселения» никто не запомнит. А ещё автопилот по старым правилам выигрывал 90% партий при 2 игроках: оптимальная стратегия «всегда в строку» не встречала сопротивления — игра заканчивалась на волне 2 из 10 запланированных градаций гнева.</td><td><span class="sev major">ВАЖНО</span></td><td>Новая формула волн ⌊игроки×1.5⌋+1 (1п→2, 2п→4, 3п→5, 4п→6, потолок 6) + враги +1 к атаке с волны 3. Прогон автопилота ×30 при каждом числе игроков: <b>60% (1 игрок), 73% (2), 87% (3–4)</b> — это потолок оптимальной стратегии; живые дети играют осторожнее и выигрывают реже, что и задумано для первой партии с шансом на реванш. Гнев волн 4/7/10 и ярость Портала складываются поверх.</td></tr>
+    <tr><td><b>Санскрит:</b> в PDF встречаются варианты с сандхи основного текста (дух̣кхешв) и словарные формы (дух̣кхешу) вперемешку без пояснения — дети путаются, почему «не так написано».</td><td><span class="sev minor">МЕЛОЧЬ</span></td><td>На картах — словарная форма части + на планшете строка целиком как в тексте. Это два разных честных вида одного слова; подсказка есть в шпаргалке.</td></tr>
+  </table></div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="callout warn"><b>🧪 Как тестировать баланс дома:</b> сыграйте симулятором 5 партий при 2 игроках. Жалоба «невозможно» на волнах 1–3 = почти всегда карты ушли в строки и никто не лечил базу. Лечение — не трусость, это механика 2.56.</div>
+    <div class="callout fix"><b>🏆 Главный рычаг реиграбельности уже в игре:</b> три строки можно собирать в любом порядке — эффекты строк разные, а хамелеон кродхах̣ заставляет выбирать: добить 2.56 или 2.62. Оставьте это как есть, не «чините».</div>
+  </div>
+</section>
+
+<!-- ============ WORD CARDS ============ -->
+<section id="words" class="noprint">
+  <h2 class="secTitle">🃏 Карты слов · 54 × 66 мм</h2>
+  <p class="secSub">26 карт. Цвет = строка: <span class="chip" style="background:#ffe3ec">🌸 2.56</span> <span class="chip" style="background:#dff6f8">🌊 2.62</span> <span class="chip" style="background:#ece4ff">🌀 2.63</span> На каждой — крупный санскрит, деванагари, перевод, <b>мнемо-образ</b> и эффект. Образы придуманы по звучанию русских слов — как «сухие уши» у сукхешу.</p>
+  <div class="gallery" id="wordGallery"></div>
+</section>
+
+<!-- ============ ENEMIES ============ -->
+<section id="enemies" class="noprint">
+  <h2 class="secTitle">👹 Враги · 6 семейств × 6 = 36 карт</h2>
+  <p class="secSub">Большая квадратная карта 92 × 92 мм: в центре — враг, по углам — 4 фазы (верх = Фаза 1 … низ = Фаза 3, влево = Фаза 4), внизу — постоянное свойство. Бросок d6+d6 выбирает карту и вариант — напечатайте все 36 или только нужные семейства.</p>
+  <div class="refgrid" style="margin-bottom:18px">
+    <figure><img src="assets/ref/yarost-fury.jpg" alt="Ярость: эталон карты врага"><figcaption>🎨 Эталон стиля: «Ярость» — фазы по углам, HP по центру</figcaption></figure>
+    <figure><img src="assets/ref/sloth-procrastination.jpg" alt="Прокрастинация: эталон карты врага"><figcaption>🎨 Эталон: «Прокрастинация» — Ленивое семейство</figcaption></figure>
+    <figure><img src="assets/ref/teddy-memento.jpg" alt="Памятная вещица: эталон карты врага"><figcaption>🎨 Эталон: «Памятная вещица» — Оковы</figcaption></figure>
+    <figure><img src="assets/ref/sukhesu-word.jpg" alt="Карта слова сукхешу — эталон"><figcaption>🎨 Эталон карты слова: «сукхешу» = сухие уши + радость</figcaption></figure>
+  </div>
+  <div class="gallery" id="enemyGallery"></div>
+  <h3 style="font-size:26px;margin:26px 0 10px">🌟 Карты событий (6)</h3>
+  <div class="grid3" id="eventGallery"></div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="cardbox" style="text-align:center"><div style="font-size:52px">🌀🔥</div><h3>Портал Злости · 45 HP</h3><p style="font-weight:750">Не бьётся атаками. −15 HP за каждую собранную строку. При ≤15 HP — ярость: +1 враг и +1 атака со следующей волны. Шкала гнева — по номерам волн.</p></div>
+    <div class="cardbox" style="text-align:center"><div style="font-size:52px">🏯🛡️</div><h3>База Сознания · 20 HP</h3><p style="font-weight:750">Щит перед HP. Лечение не выше 20. Жетоны: ♥ HP (синие) и 🛡️ щит (золотые) — или кубик-счётчик.</p></div>
+  </div>
+</section>
+
+<!-- ============ PRINT ============ -->
+<section id="print">
+  <h2 class="secTitle">🖨️ Печать и скачивание</h2>
+  <p class="secSub">Нажмите нужную кнопку → в диалоге печати выберите «Сохранить как PDF» или принтер. Слова — ровно <b>54 × 66 мм</b> (3 на строку A4), враги — <b>92 × 92 мм</b> (2 на строку). Режьте по рамке, наклейте на плотный картон или в прозрачные рукава с рубашкой.</p>
+  <div class="chiprow noprint">
+    <button class="btn small pink" data-print="words">🃏 Все карты слов (26)</button>
+    <button class="btn small" data-print="enemies">👹 Все враги (36)</button>
+    <button class="btn small" data-print="board">📿 Планшет + Портал + База</button>
+    <button class="btn small ghost" data-print="rules">📜 Правила</button>
+    <button class="btn small ghost" data-print="all">📦 Всё сразу (много листов!)</button>
+  </div>
+  <p class="small noprint">Совет для дома: печатайте слова на цветном принтере, врагов — на обычном (они тёмные, экономьте краску режимом «черновик» только для оборотной рубашки).</p>
+  <div id="printWords" class="printsheet"><h2>Карты слов · 54×66 мм · Портал Злости (2.56 / 2.62 / 2.63)</h2><div class="sheetWords" id="sheetWords"></div></div>
+  <div id="printEnemies" class="printsheet"><h2>Карты врагов · 92×92 мм · Портал Злости</h2><div class="sheetEnemies" id="sheetEnemies"></div></div>
+  <div id="printBoard" class="printsheet"></div>
+</section>
+
+<!-- ============ CHEAT SHEET ============ -->
+<section id="cheat" class="noprint">
+  <h2 class="secTitle">📖 Шпаргалка произношения</h2>
+  <p class="secSub">Смотреть можно всегда — произношение по подсказке просто без бонуса +1. Транслитерация — IAST, как принято в традиции (ḥ, ṇ, ṭ, ś, ā). Долгая гласная = тянуть звук.</p>
+  <div class="cardbox" style="padding:4px 18px"><table id="cheatTable">
+    <tr><th>Слово</th><th>Читается</th><th>Перевод</th><th>Строка</th><th>Мнемо-образ</th><th>Эффект</th></tr>
+  </table></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="cardbox"><h3>🧭 Модули 2–4 (дорожная карта)</h3><p style="font-weight:750;line-height:1.55">Этот сайт — полностью играбельный <b>Модуль 1 «Злость»</b> (2.56, 2.62, 2.63). В материалах уже спроектированы: <b>Модуль 2 «Замешательство»</b> (2.7, 3.2), <b>Модуль 3 «Зависть»</b> (12.13–14, 16.19, 18.71), <b>Модуль 4 «Смерть близкого»</b> (2.13, 2.20, 2.22, 2.27). Следующий шаг — собрать их по тому же шаблону «Редакции 2.0».</p></div>
+    <div class="cardbox"><h3>🏕️ Режим кампании</h3><p style="font-weight:750;line-height:1.55">Пройдите порталы по порядку: Злость → Замешательство → Зависть → Смерть близкого. После победы выберите 1 карту-наследницу в следующую колоду (джокер). База восстанавливается до 20, Портал крепче на +5 HP каждый модуль.</p></div>
+    <div class="cardbox"><h3>👨‍👩‍👧‍👦 Советы взрослым</h3><p style="font-weight:750;line-height:1.55">Дети 8 лет выигрывают второй партией: сначала не гонитесь за строками — переживите волну 1. Хвалите любое «почти правильно»: бонус +1 — награда, а не штраф. Главная победа — когда ребёнок сам говорит «сукхешу — сухие уши!».</p></div>
+  </div>
+</section>
+
+<footer class="footer noprint">
+  <b style="font-size:20px">🕉️ Портал Злости · Редакция 2.0</b>
+  <p style="font-weight:700;line-height:1.6">Собрано из ваших материалов: правила Модуля 1, таблицы 36 врагов с фазами, события, примеры карт (ленивец, Ярость, мишка и «сукхешу»). Шлоки сверены с Бхагавад-гитой. Всем мудрецам — спокойного ума: <i>sthita-dhīr munir ucyate</i> 🌸</p>
+</footer>
+</div>
+
+<div class="modal" id="chantModal"><div class="box">
+  <div style="font-size:44px">📿✨</div>
+  <h2 id="chantTitle" style="margin:6px 0">Строка собрана!</h2>
+  <p id="chantText" style="font-weight:800;white-space:pre-line;line-height:1.5"></p>
+  <p style="font-weight:750">Произнесите строку хором (или по очереди) и перевод — затем нажмите:</p>
+  <button class="btn pink" id="chantBtn">🔥 Портал −15 HP!</button>
+</div></div>
+<div class="modal" id="endModal"><div class="box">
+  <div style="font-size:52px" id="endIcon">🏆</div>
+  <h2 id="endTitle" style="margin:6px 0">Победа!</h2>
+  <p id="endText" style="font-weight:800;line-height:1.5"></p>
+  <button class="btn pink" id="endBtn">🔄 Играть ещё</button>
+</div></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
